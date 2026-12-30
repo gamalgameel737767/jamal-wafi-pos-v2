@@ -1,0 +1,809 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جمال الوافي سوفت - نظام إدارة المحل</title>
+    <style>
+        :root {
+            --bg-dark: #121212;
+            --card-bg: #1e1e1e;
+            --accent: #00b894;
+            --accent-hover: #00a383;
+            --danger: #d63031;
+            --warning: #fdcb6e;
+            --info: #0984e3;
+            --text: #f5f6fa;
+            --text-muted: #b2bec3;
+            --border: #2d3436;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text);
+            padding: 15px;
+            max-width: 800px;
+            margin: auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 15px 0;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            color: var(--accent);
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .menu-btn {
+            background-color: var(--card-bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: center;
+        }
+
+        .menu-btn:hover, .menu-btn:active {
+            border-color: var(--accent);
+            background-color: #252525;
+        }
+
+        .section {
+            display: none;
+            background-color: var(--card-bg);
+            padding: 18px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .section-header h2 {
+            font-size: 1.2rem;
+            color: var(--accent);
+        }
+
+        .back-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-dark);
+            color: var(--text);
+            font-size: 1rem;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .submit-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .smart-badge {
+            font-size: 0.85rem;
+            padding: 8px 10px;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            border: 1px solid var(--border);
+            background-color: var(--bg-dark);
+        }
+
+        .smart-badge.existing {
+            border-color: var(--info);
+            color: #74b9ff;
+        }
+
+        .smart-badge.new {
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card {
+            background-color: var(--bg-dark);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            text-align: center;
+        }
+
+        .stat-card span {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .stat-card strong {
+            font-size: 1.2rem;
+            color: var(--accent);
+            margin-top: 5px;
+            display: block;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 0.88rem;
+        }
+
+        th, td {
+            padding: 8px;
+            border-bottom: 1px solid var(--border);
+            text-align: right;
+        }
+
+        th {
+            color: var(--accent);
+            background-color: var(--bg-dark);
+        }
+
+        .alert {
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            text-align: center;
+            display: none;
+            background-color: #00b89433;
+            border: 1px solid var(--accent);
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>جمال الوافي سوفت</h1>
+        <small style="color: var(--text-muted);">نظام الإدارة المتكامل (يعمل بدون إنترنت)</small>
+    </header>
+
+    <div id="toast" class="alert"></div>
+
+    <!-- القائمة الرئيسية -->
+    <div id="home" class="menu-grid">
+        <button class="menu-btn" onclick="openSection('sales')">🛒 المبيعات السريعة</button>
+        <button class="menu-btn" onclick="openSection('purchases')">📦 المشتريات والتسعير</button>
+        <button class="menu-btn" onclick="openPurchaseForItem()">🏷️ إضافة / تسعير صنف</button>
+        <button class="menu-btn" onclick="openSection('expenses')">💸 سندات الصرف</button>
+        <button class="menu-btn" onclick="openSection('returns')">↩️ مرتجع المشتريات</button>
+        <button class="menu-btn" onclick="openSection('reports')">📊 التقارير والمخزون</button>
+    </div>
+
+    <!-- 1. واجهة المبيعات السريعة -->
+    <section id="sales" class="section">
+        <div class="section-header">
+            <h2>المبيعات السريعة</h2>
+            <button class="back-btn" onclick="goHome()">رجوع للرئيسية</button>
+        </div>
+        <div class="form-group">
+            <label>اختر الصنف (أو ابحث)</label>
+            <select id="saleItemSelect" onchange="fillSalePrice()"></select>
+        </div>
+        <div class="row-2">
+            <div class="form-group">
+                <label>سعر البيع</label>
+                <input type="number" id="salePrice" oninput="calcSaleTotal()">
+            </div>
+            <div class="form-group">
+                <label>الكمية</label>
+                <input type="number" id="saleQty" value="1" min="1" oninput="calcSaleTotal()">
+            </div>
+        </div>
+        <div class="stat-card" style="margin-bottom: 10px;">
+            <span>إجمالي الفاتورة (نقداً)</span>
+            <strong id="saleTotalDisplay">0</strong>
+        </div>
+        <button class="submit-btn" onclick="saveSale()">حفظ عملية البيع</button>
+    </section>
+
+    <!-- 2. واجهة المشتريات المدمجة (بحث ذكي + تسعير + نقل) -->
+    <section id="purchases" class="section">
+        <div class="section-header">
+            <h2>المشتريات والتسعير الذكي</h2>
+            <button class="back-btn" onclick="goHome()">رجوع للرئيسية</button>
+        </div>
+
+        <div class="form-group">
+            <label>اسم المورد</label>
+            <input type="text" id="purSupplier" list="suppliersList" placeholder="اكتب اسم المورد">
+            <datalist id="suppliersList"></datalist>
+        </div>
+
+        <div class="form-group">
+            <label>اسم الصنف (بحث تلقائي ذكي أو تسجيل جديد)</label>
+            <input type="text" id="purItemName" list="itemsDatalist" placeholder="مثال: عطر عود فاخر" oninput="onPurchaseItemInput()">
+            <datalist id="itemsDatalist"></datalist>
+        </div>
+
+        <div id="itemMatchStatus" class="smart-badge new">صنف جديد: سيتم تسجيله في المخزون عند الحفظ</div>
+
+        <div class="form-group" id="newItemCodeGroup">
+            <label>كود الصنف (اختياري للصنف الجديد)</label>
+            <input type="text" id="purItemCode" placeholder="1001">
+        </div>
+
+        <div class="row-2">
+            <div class="form-group">
+                <label>تكلفة الحبة (سعر الشراء)</label>
+                <input type="number" id="purCost" min="0" step="any" oninput="onPurchasePricingChange()">
+            </div>
+            <div class="form-group">
+                <label>الكمية</label>
+                <input type="number" id="purQty" value="1" min="1" step="any" oninput="onPurchasePricingChange()">
+            </div>
+        </div>
+
+        <div class="row-2">
+            <div class="form-group">
+                <label>صرفيات النقل للفاتورة</label>
+                <input type="number" id="purShipping" value="0" min="0" step="any" oninput="onPurchasePricingChange()">
+            </div>
+            <div class="form-group">
+                <label>نسبة الربح المقترحة (%)</label>
+                <input type="number" id="purMargin" value="25" step="any" oninput="suggestPurchaseSalePrice()">
+            </div>
+        </div>
+
+        <div class="row-2">
+            <div class="form-group">
+                <label>سعر البيع النهائي (قابل للتعديل)</label>
+                <input type="number" id="purSalePrice" min="0" step="any" oninput="updatePurchaseMarginFromPrice()">
+            </div>
+            <div class="form-group">
+                <label>نوع الدفع</label>
+                <select id="purType">
+                    <option value="cash">كاش (نقداً)</option>
+                    <option value="credit">آجل (دين للمورد)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span>إجمالي الفاتورة (بضاعة + نقل)</span>
+                <strong id="purTotalDisplay">0</strong>
+            </div>
+            <div class="stat-card">
+                <span>تكلفة الحبة الفعلية (شاملة النقل)</span>
+                <strong id="purLandedCostDisplay">0</strong>
+            </div>
+        </div>
+
+        <button class="submit-btn" onclick="savePurchase()">حفظ فاتورة الشراء وتحديث المخزون</button>
+    </section>
+
+    <!-- 3. واجهة سندات الصرف للموردين -->
+    <section id="expenses" class="section">
+        <div class="section-header">
+            <h2>سند صرف (سداد مورد)</h2>
+            <button class="back-btn" onclick="goHome()">رجوع للرئيسية</button>
+        </div>
+        <div class="form-group">
+            <label>اختر المورد</label>
+            <select id="expSupplierSelect" onchange="showSupplierDebt()"></select>
+        </div>
+        <div class="stat-card" style="margin-bottom: 10px;">
+            <span>الدين المتبقي للمورد</span>
+            <strong id="expDebtDisplay" style="color: var(--danger);">0</strong>
+        </div>
+        <div class="row-2">
+            <div class="form-group">
+                <label>المبلغ المدفوع</label>
+                <input type="number" id="expAmount" placeholder="أدخل المبلغ">
+            </div>
+            <div class="form-group">
+                <label>تاريخ السداد</label>
+                <input type="date" id="expDate">
+            </div>
+        </div>
+        <button class="submit-btn" onclick="saveExpense()">حفظ سند الصرف</button>
+    </section>
+
+    <!-- 4. واجهة مرتجع المشتريات -->
+    <section id="returns" class="section">
+        <div class="section-header">
+            <h2>مرتجع المشتريات</h2>
+            <button class="back-btn" onclick="goHome()">رجوع للرئيسية</button>
+        </div>
+        <div class="form-group">
+            <label>المورد</label>
+            <select id="retSupplierSelect"></select>
+        </div>
+        <div class="form-group">
+            <label>الصنف المرتجع</label>
+            <select id="retItemSelect" onchange="fillRetCost()"></select>
+        </div>
+        <div class="row-2">
+            <div class="form-group">
+                <label>سعر الشراء للحبة</label>
+                <input type="number" id="retCost" oninput="calcRetTotal()">
+            </div>
+            <div class="form-group">
+                <label>الكمية المرتجعة</label>
+                <input type="number" id="retQty" value="1" min="1" oninput="calcRetTotal()">
+            </div>
+        </div>
+        <div class="stat-card" style="margin-bottom: 10px;">
+            <span>قيمة المرتجع (تُخصم من دين المورد)</span>
+            <strong id="retTotalDisplay">0</strong>
+        </div>
+        <button class="submit-btn" style="background-color: var(--danger);" onclick="saveReturn()">تأكيد المرتجع</button>
+    </section>
+
+    <!-- 5. واجهة التقارير والمخزون -->
+    <section id="reports" class="section">
+        <div class="section-header">
+            <h2>التقارير والمخزون</h2>
+            <button class="back-btn" onclick="goHome()">رجوع للرئيسية</button>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-card">
+                <span>إجمالي المبيعات</span>
+                <strong id="repTotalSales">0</strong>
+            </div>
+            <div class="stat-card">
+                <span>صافي الأرباح (بعد النقل)</span>
+                <strong id="repTotalProfit">0</strong>
+            </div>
+            <div class="stat-card">
+                <span>إجمالي المشتريات</span>
+                <strong id="repTotalPurchases">0</strong>
+            </div>
+            <div class="stat-card">
+                <span>صرفيات النقل</span>
+                <strong id="repTotalShipping" style="color: var(--warning);">0</strong>
+            </div>
+            <div class="stat-card" style="grid-column: span 2;">
+                <span>ديون الموردين المتبقية</span>
+                <strong id="repTotalDebts" style="color: var(--danger);">0</strong>
+            </div>
+        </div>
+
+        <h3 style="margin-top: 15px; font-size: 1rem; color: var(--accent);">حالة المخزون</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>الصنف</th>
+                    <th>الكمية</th>
+                    <th>تكلفة فعلية</th>
+                    <th>البيع</th>
+                </tr>
+            </thead>
+            <tbody id="inventoryTable"></tbody>
+        </table>
+
+        <h3 style="margin-top: 20px; font-size: 1rem; color: var(--accent);">أرصدة الموردين</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>المورد</th>
+                    <th>الدين المتبقي</th>
+                </tr>
+            </thead>
+            <tbody id="suppliersTable"></tbody>
+        </table>
+    </section>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('alwafi_pos_db')) || {
+            items: [],       // {id, name, code, cost, landedCost, price, qty}
+            sales: [],       // {date, itemId, qty, price, unitCost, total, profit}
+            purchases: [],   // {date, supplier, itemId, qty, cost, shipping, total, type}
+            suppliers: {},   // { "اسم المورد": الرصيد الدائن له }
+            expenses: [],    // {date, supplier, amount}
+            returns: []      // {date, supplier, itemId, qty, cost, total}
+        };
+
+        let isManualPriceEdit = false;
+
+        function saveDB() {
+            localStorage.setItem('alwafi_pos_db', JSON.stringify(db));
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            setTimeout(() => { t.style.display = 'none'; }, 2500);
+        }
+
+        function openSection(id) {
+            document.getElementById('home').style.display = 'none';
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            refreshUI();
+        }
+
+        function openPurchaseForItem() {
+            openSection('purchases');
+            const input = document.getElementById('purItemName');
+            input.focus();
+            input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function goHome() {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.getElementById('home').style.display = 'grid';
+        }
+
+        function normalizeName(str) {
+            return (str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+        }
+
+        function findItemByName(name) {
+            const target = normalizeName(name);
+            if (!target) return null;
+            return db.items.find(i => normalizeName(i.name) === target || (i.code && i.code.toLowerCase() === target)) || null;
+        }
+
+        function refreshUI() {
+            const itemOpts = db.items.map(i => `<option value="${i.id}">${i.name} (${i.code || '-'}) - متوفر: ${i.qty}</option>`).join('');
+            document.getElementById('saleItemSelect').innerHTML = itemOpts || '<option value="">لا توجد أصناف</option>';
+            document.getElementById('retItemSelect').innerHTML = itemOpts || '<option value="">لا توجد أصناف</option>';
+
+            document.getElementById('itemsDatalist').innerHTML = db.items.map(i => `<option value="${i.name}">${i.code ? 'كود: ' + i.code : ''}</option>`).join('');
+
+            const suppNames = Object.keys(db.suppliers);
+            document.getElementById('suppliersList').innerHTML = suppNames.map(s => `<option value="${s}">`).join('');
+            const suppOpts = suppNames.map(s => `<option value="${s}">${s}</option>`).join('');
+            document.getElementById('expSupplierSelect').innerHTML = suppOpts || '<option value="">لا يوجد موردون</option>';
+            document.getElementById('retSupplierSelect').innerHTML = suppOpts || '<option value="">لا يوجد موردون</option>';
+
+            document.getElementById('expDate').valueAsDate = new Date();
+            fillSalePrice();
+            fillRetCost();
+            showSupplierDebt();
+            onPurchaseItemInput();
+            renderReports();
+        }
+
+        // --- المشتريات والتسعير الذكي + النقل ---
+        function onPurchaseItemInput() {
+            const name = document.getElementById('purItemName').value;
+            const match = findItemByName(name);
+            const badge = document.getElementById('itemMatchStatus');
+            const codeGroup = document.getElementById('newItemCodeGroup');
+
+            if (match) {
+                badge.className = 'smart-badge existing';
+                badge.textContent = `صنف موجود: "${match.name}" | متوفر: ${match.qty} | آخر تكلفة: ${match.cost} | سعر البيع الحالي: ${match.price}`;
+                codeGroup.style.display = 'none';
+                if (!document.getElementById('purCost').value) {
+                    document.getElementById('purCost').value = match.cost || '';
+                }
+                if (!isManualPriceEdit && match.price) {
+                    document.getElementById('purSalePrice').value = match.price;
+                }
+            } else {
+                badge.className = 'smart-badge new';
+                badge.textContent = 'صنف جديد: سيتم تسجيله في المخزون عند الحفظ';
+                codeGroup.style.display = 'block';
+            }
+            onPurchasePricingChange();
+        }
+
+        function onPurchasePricingChange() {
+            const cost = parseFloat(document.getElementById('purCost').value) || 0;
+            const qty = parseFloat(document.getElementById('purQty').value) || 0;
+            const shipping = parseFloat(document.getElementById('purShipping').value) || 0;
+
+            const goodsTotal = cost * qty;
+            const invoiceTotal = goodsTotal + shipping;
+            const landedUnitCost = qty > 0 ? (invoiceTotal / qty) : cost;
+
+            document.getElementById('purTotalDisplay').textContent = invoiceTotal.toLocaleString();
+            document.getElementById('purLandedCostDisplay').textContent = landedUnitCost.toFixed(2);
+
+            if (!isManualPriceEdit) {
+                suggestPurchaseSalePrice();
+            }
+        }
+
+        function suggestPurchaseSalePrice() {
+            const cost = parseFloat(document.getElementById('purCost').value) || 0;
+            const qty = parseFloat(document.getElementById('purQty').value) || 0;
+            const shipping = parseFloat(document.getElementById('purShipping').value) || 0;
+            const margin = parseFloat(document.getElementById('purMargin').value) || 0;
+
+            const landedUnitCost = qty > 0 ? ((cost * qty + shipping) / qty) : cost;
+            if (landedUnitCost > 0) {
+                isManualPriceEdit = false;
+                document.getElementById('purSalePrice').value = Math.round(landedUnitCost * (1 + margin / 100));
+            }
+        }
+
+        function updatePurchaseMarginFromPrice() {
+            const cost = parseFloat(document.getElementById('purCost').value) || 0;
+            const qty = parseFloat(document.getElementById('purQty').value) || 0;
+            const shipping = parseFloat(document.getElementById('purShipping').value) || 0;
+            const salePrice = parseFloat(document.getElementById('purSalePrice').value) || 0;
+
+            const landedUnitCost = qty > 0 ? ((cost * qty + shipping) / qty) : cost;
+            isManualPriceEdit = true;
+            if (landedUnitCost > 0 && salePrice > 0) {
+                const margin = ((salePrice - landedUnitCost) / landedUnitCost) * 100;
+                document.getElementById('purMargin').value = margin.toFixed(1);
+            }
+        }
+
+        function savePurchase() {
+            const supplier = document.getElementById('purSupplier').value.trim();
+            const itemName = document.getElementById('purItemName').value.trim();
+            const itemCode = document.getElementById('purItemCode').value.trim();
+            const cost = parseFloat(document.getElementById('purCost').value) || 0;
+            const qty = parseFloat(document.getElementById('purQty').value) || 0;
+            const shipping = parseFloat(document.getElementById('purShipping').value) || 0;
+            const salePrice = parseFloat(document.getElementById('purSalePrice').value) || 0;
+            const type = document.getElementById('purType').value;
+
+            if (!supplier || !itemName || cost <= 0 || qty <= 0 || salePrice <= 0) {
+                return alert('أكمل اسم المورد، اسم الصنف، التكلفة، الكمية، وسعر البيع');
+            }
+
+            const invoiceTotal = (cost * qty) + shipping;
+            const landedUnitCost = invoiceTotal / qty;
+
+            let item = findItemByName(itemName);
+            if (item) {
+                const oldQty = Math.max(0, item.qty);
+                const oldLanded = item.landedCost ?? item.cost ?? cost;
+                const newQty = oldQty + qty;
+                item.landedCost = newQty > 0 ? ((oldQty * oldLanded) + invoiceTotal) / newQty : landedUnitCost;
+                item.qty = newQty;
+                item.cost = cost;
+                item.price = salePrice;
+                if (itemCode && !item.code) item.code = itemCode;
+            } else {
+                item = {
+                    id: Date.now().toString(),
+                    name: itemName,
+                    code: itemCode,
+                    qty,
+                    cost,
+                    landedCost: landedUnitCost,
+                    price: salePrice
+                };
+                db.items.push(item);
+            }
+
+            if (!(supplier in db.suppliers)) db.suppliers[supplier] = 0;
+            if (type === 'credit') db.suppliers[supplier] += invoiceTotal;
+
+            db.purchases.push({
+                date: new Date().toISOString().split('T')[0],
+                supplier,
+                itemId: item.id,
+                qty,
+                cost,
+                shipping,
+                total: invoiceTotal,
+                type
+            });
+
+            saveDB();
+            isManualPriceEdit = false;
+            document.getElementById('purItemName').value = '';
+            document.getElementById('purItemCode').value = '';
+            document.getElementById('purCost').value = '';
+            document.getElementById('purQty').value = '1';
+            document.getElementById('purShipping').value = '0';
+            document.getElementById('purSalePrice').value = '';
+            showToast('تم حفظ الفاتورة وتحديث الصنف والمخزون والنقل');
+            goHome();
+        }
+
+        // --- المبيعات السريعة ---
+        function fillSalePrice() {
+            const id = document.getElementById('saleItemSelect').value;
+            const item = db.items.find(i => i.id === id);
+            if (item) {
+                document.getElementById('salePrice').value = item.price;
+                calcSaleTotal();
+            }
+        }
+
+        function calcSaleTotal() {
+            const price = parseFloat(document.getElementById('salePrice').value) || 0;
+            const qty = parseFloat(document.getElementById('saleQty').value) || 0;
+            document.getElementById('saleTotalDisplay').textContent = (price * qty).toLocaleString();
+        }
+
+        function saveSale() {
+            const id = document.getElementById('saleItemSelect').value;
+            const item = db.items.find(i => i.id === id);
+            if (!item) return alert('لا يوجد صنف محدد');
+
+            const qty = parseFloat(document.getElementById('saleQty').value) || 0;
+            const price = parseFloat(document.getElementById('salePrice').value) || 0;
+
+            if (qty <= 0 || qty > item.qty) return alert('الكمية غير متوفرة في المخزون');
+
+            const unitCost = item.landedCost ?? item.cost ?? 0;
+            item.qty -= qty;
+            const total = price * qty;
+            const profit = (price - unitCost) * qty;
+
+            db.sales.push({
+                date: new Date().toISOString().split('T')[0],
+                itemId: id,
+                qty,
+                price,
+                unitCost,
+                total,
+                profit
+            });
+            saveDB();
+            showToast('تم تسجيل عملية البيع بنجاح');
+            goHome();
+        }
+
+        // --- سندات الصرف ---
+        function showSupplierDebt() {
+            const s = document.getElementById('expSupplierSelect').value;
+            document.getElementById('expDebtDisplay').textContent = (db.suppliers[s] || 0).toLocaleString();
+        }
+
+        function saveExpense() {
+            const supplier = document.getElementById('expSupplierSelect').value;
+            const amount = parseFloat(document.getElementById('expAmount').value) || 0;
+            const date = document.getElementById('expDate').value;
+
+            if (!supplier || amount <= 0) return alert('أدخل المبلغ والمورد');
+
+            db.suppliers[supplier] -= amount;
+            db.expenses.push({ date, supplier, amount });
+            saveDB();
+            document.getElementById('expAmount').value = '';
+            showToast('تم حفظ سند الصرف وخصمه من دين المورد');
+            goHome();
+        }
+
+        // --- مرتجع المشتريات ---
+        function fillRetCost() {
+            const id = document.getElementById('retItemSelect').value;
+            const item = db.items.find(i => i.id === id);
+            if (item) {
+                document.getElementById('retCost').value = item.cost;
+                calcRetTotal();
+            }
+        }
+
+        function calcRetTotal() {
+            const cost = parseFloat(document.getElementById('retCost').value) || 0;
+            const qty = parseFloat(document.getElementById('retQty').value) || 0;
+            document.getElementById('retTotalDisplay').textContent = (cost * qty).toLocaleString();
+        }
+
+        function saveReturn() {
+            const supplier = document.getElementById('retSupplierSelect').value;
+            const id = document.getElementById('retItemSelect').value;
+            const item = db.items.find(i => i.id === id);
+            const cost = parseFloat(document.getElementById('retCost').value) || 0;
+            const qty = parseFloat(document.getElementById('retQty').value) || 0;
+
+            if (!supplier || !item || qty <= 0 || qty > item.qty) return alert('تأكد من البيانات والكمية المتوفرة');
+
+            const total = cost * qty;
+            item.qty -= qty;
+            db.suppliers[supplier] = (db.suppliers[supplier] || 0) - total;
+
+            db.returns.push({ date: new Date().toISOString().split('T')[0], supplier, itemId: id, qty, cost, total });
+            saveDB();
+            showToast('تم تسجيل المرتجع وتحديث الحساب والمخزون');
+            goHome();
+        }
+
+        // --- التقارير ---
+        function renderReports() {
+            const totalSales = db.sales.reduce((sum, s) => sum + s.total, 0);
+            const totalProfit = db.sales.reduce((sum, s) => sum + s.profit, 0);
+            const totalPurchases = db.purchases.reduce((sum, p) => sum + p.total, 0);
+            const totalShipping = db.purchases.reduce((sum, p) => sum + (p.shipping || 0), 0);
+            const totalDebts = Object.values(db.suppliers).reduce((sum, d) => sum + d, 0);
+
+            document.getElementById('repTotalSales').textContent = totalSales.toLocaleString();
+            document.getElementById('repTotalProfit').textContent = totalProfit.toLocaleString();
+            document.getElementById('repTotalPurchases').textContent = totalPurchases.toLocaleString();
+            document.getElementById('repTotalShipping').textContent = totalShipping.toLocaleString();
+            document.getElementById('repTotalDebts').textContent = totalDebts.toLocaleString();
+
+            document.getElementById('inventoryTable').innerHTML = db.items.map(i => `
+                <tr>
+                    <td>${i.name}</td>
+                    <td>${i.qty}</td>
+                    <td>${(i.landedCost ?? i.cost ?? 0).toFixed(2)}</td>
+                    <td>${i.price}</td>
+                </tr>
+            `).join('') || '<tr><td colspan="4" style="text-align:center;">لا توجد أصناف</td></tr>';
+
+            document.getElementById('suppliersTable').innerHTML = Object.entries(db.suppliers).map(([name, debt]) => `
+                <tr>
+                    <td>${name}</td>
+                    <td style="color:${debt > 0 ? '#d63031' : '#00b894'}">${debt.toLocaleString()}</td>
+                </tr>
+            `).join('') || '<tr><td colspan="2" style="text-align:center;">لا يوجد موردون</td></tr>';
+        }
+    </script>
+</body>
+</html>
+
